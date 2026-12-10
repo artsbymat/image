@@ -14,7 +14,7 @@ npm run dev
 Konfigurasi shadcn memakai registry Neobrutalism, dengan token teal di
 `src/styles.css`. Lihat [PRD](../PRD-image.md) dan [desain](../DESIGN.md).
 
-Rute utama adalah `/image/`. Kelima alat memakai `OffscreenCanvas` di Web Worker.
+Rute utama adalah `/`. Kelima alat memakai `OffscreenCanvas` di Web Worker.
 JPEG, PNG, dan WebP diproses di perangkat. Browser harus mendukung format
 keluaran yang dipilih. Pengaturan kualitas berlaku untuk JPEG dan WebP.
 Arsip ZIP dibuat di perangkat dengan `fflate`.
@@ -25,12 +25,13 @@ Arsip ZIP dibuat di perangkat dengan `fflate`.
 SITE_ORIGIN=https://domain-anda.example npm run build
 ```
 
-Sajikan isi `dist/` di path `/image/` melalui HTTPS. Aktifkan penyajian
+Sajikan isi `dist/` di root domain melalui HTTPS. Di Vercel, gunakan
+`frontend/image` sebagai Root Directory dan `dist` sebagai Output Directory. Aktifkan penyajian
 `index.html` untuk direktori agar setiap URL alat membuka halaman HTML yang
 sesuai. `SITE_ORIGIN` berisi origin produksi tanpa path. Jika variabel
 dikosongkan, build tidak menambahkan canonical dan sitemap.
 
-Tambahkan `Sitemap: https://domain-anda.example/image/sitemap.xml` ke
+Tambahkan `Sitemap: https://domain-anda.example/sitemap.xml` ke
 `robots.txt` di root domain. Jika aplikasi PDF berbagi domain, tambahkan baris
 ini ke file yang sudah ada.
 

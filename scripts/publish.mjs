@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { tools } from '../src/engine.ts'
 
 const output = new URL('../dist/', import.meta.url)
-const base = '/image/'
+const base = '/'
 const template = await readFile(new URL('index.html', output), 'utf8')
 const origin = process.env.SITE_ORIGIN ? new URL(process.env.SITE_ORIGIN) : null
 if (
