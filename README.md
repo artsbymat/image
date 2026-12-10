@@ -40,3 +40,16 @@ terdeteksi. File dengan hash di `assets/` bisa memakai cache jangka panjang.
 Service worker menyimpan halaman, ikon, dan aset build untuk akses offline
 setelah cache selesai disiapkan. File gambar pengguna tidak disimpan dalam
 cache service worker.
+
+## Remove Background
+
+Di halaman `/remove-background/`, pilih **Unduh model** saat online.
+Browser menyimpan U²-NetP dan ONNX Runtime Web 1.22.0 di Cache Storage.
+Runtime berasal dari jsDelivr dan bobot ONNX dari Hugging Face. Aplikasi
+memeriksa SHA-256 model sebelum menyimpannya. Gambar diproses di worker
+menggunakan WebGPU atau WASM dan diekspor sebagai WebP atau PNG dengan latar transparan atau warna solid.
+
+Untuk penggunaan offline, buka build produksi secara online hingga service
+worker aktif dan unduhan model selesai. Jika data situs dihapus, unduh model
+kembali. Model memakai masukan 320 × 320 sehingga detail halus seperti rambut
+dapat ikut terpotong.

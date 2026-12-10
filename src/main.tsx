@@ -1,8 +1,10 @@
+import { ColorBrush } from './color-brush'
+import { modelReady, downloadModel } from './background-assets'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { zip } from 'fflate'
 import { CropFrame } from './crop-frame'
-import { defaults, geometry, tools, type Tool } from './engine'
+import { defaults, geometry, validateArea, tools, type Tool } from './engine'
 import './styles.css'
 const root = import.meta.env.BASE_URL,
   logo = (name: string) => import.meta.env.BASE_URL + 'logos/' + name + '.svg'
@@ -30,6 +32,49 @@ type Item = {
   error?: string
   result?: Result
 }
+function BackgroundComparison({
+  before,
+  after,
+  name,
+}: {
+  before: string
+  after: string
+  name: string
+}) {
+  const [split, setSplit] = useState(50)
+  return (
+    <figure>
+      <div className="picture diff-picture">
+        <img src={after} alt={'Sesudah: ' + name} />
+        <img
+          className="diff-before"
+          src={before}
+          alt={'Sebelum: ' + name}
+          style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
+        />
+        <div
+          aria-hidden="true"
+          className="diff-line"
+          style={{ left: split + '%' }}
+        >
+          <span>↔</span>
+        </div>
+        <input
+          className="diff-control"
+          aria-label="Bandingkan sebelum dan sesudah"
+          aria-valuetext={split + '% gambar sebelum'}
+          type="range"
+          min="0"
+          max="100"
+          value={split}
+          onChange={(e) => setSplit(Number(e.target.value))}
+        />
+      </div>
+      <figcaption>Sebelum · Geser untuk membandingkan · Sesudah</figcaption>
+    </figure>
+  )
+}
+
 function Home() {
   return (
     <main>
@@ -58,6 +103,27 @@ function Editor({ tool }: { tool: Tool }) {
     [s, settings] = useState(defaults),
     [busy, status] = useState(''),
     [msg, message] = useState('')
+  const [aiReady, setAiReady] = useState(false)
+  useEffect(() => {
+    if (tool === 'remove-background')
+      modelReady()
+        .then(setAiReady)
+        .catch(() =>
+          message('Penyimpanan model memerlukan HTTPS dan cache browser.'),
+        )
+  }, [tool])
+  async function prepareAI() {
+    status('Menyiapkan model…')
+    try {
+      await downloadModel(status)
+      setAiReady(await modelReady())
+      message('')
+    } catch (e) {
+      message(e instanceof Error ? e.message : 'Unduhan gagal. Coba lagi.')
+    } finally {
+      status('')
+    }
+  }
   const worker = useRef<Worker | null>(null),
     generation = useRef(0),
     input = useRef<HTMLInputElement>(null)
@@ -102,8 +168,7 @@ function Editor({ tool }: { tool: Tool }) {
         const img = new Image()
         img.src = item.url
         await img.decode()
-        if (img.naturalWidth * img.naturalHeight > 40000000)
-          throw Error('Gambar melebihi batas 40 megapiksel.')
+        validateArea(img.naturalWidth, img.naturalHeight)
         item.w = img.naturalWidth
         item.h = img.naturalHeight
       } catch (e) {
@@ -257,6 +322,21 @@ function Editor({ tool }: { tool: Tool }) {
         {tools[tool][0]}
       </h1>
       <p>{tools[tool][1]}</p>
+      {tool === 'remove-background' && (
+        <section>
+          <h2>Model penghapus latar</h2>
+          <p>
+            {aiReady
+              ? 'Model siap digunakan offline.'
+              : 'Unduh model dan mesin AI satu kali saat online.'}
+          </p>
+          {!aiReady && (
+            <button disabled={!!busy} onClick={prepareAI}>
+              Unduh model
+            </button>
+          )}
+        </section>
+      )}
       <div
         className="drop"
         onDragOver={(e) => e.preventDefault()}
@@ -287,7 +367,14 @@ function Editor({ tool }: { tool: Tool }) {
             <h2>Pratinjau</h2>
             {active?.w ? (
               <div className="stage">
-                {tool === 'crop' ? (
+                {tool === 'remove-background' && active.result ? (
+                  <BackgroundComparison
+                    key={active.id}
+                    before={active.url}
+                    after={active.result.url}
+                    name={active.file.name}
+                  />
+                ) : tool === 'crop' ? (
                   <CropFrame
                     key={active.id}
                     src={active.url}
@@ -322,6 +409,31 @@ function Editor({ tool }: { tool: Tool }) {
               </div>
             ) : (
               <p>Pratinjau tidak tersedia.</p>
+            )}
+            {tool === 'remove-background' && active?.result && !busy && (
+              <ColorBrush
+                key={active.result.url}
+                url={active.result.url}
+                mime={active.result.blob.type}
+                quality={s.quality}
+                background={s.transparent ? null : s.background}
+                onSave={(blob) => {
+                  const previous = active.result!
+                  const result = {
+                    ...previous,
+                    blob,
+                    url: URL.createObjectURL(blob),
+                  }
+                  list((old) =>
+                    old.map((item) =>
+                      item.id === active.id && item.result === previous
+                        ? { ...item, result }
+                        : item,
+                    ),
+                  )
+                  URL.revokeObjectURL(previous.url)
+                }}
+              />
             )}
             <h2>Antrean gambar ({items.length})</h2>
             {items.map((i) => (
@@ -441,6 +553,44 @@ function Editor({ tool }: { tool: Tool }) {
                   ))}
                 </>
               )}
+              {tool === 'remove-background' && (
+                <>
+                  <label>
+                    Latar hasil
+                    <select
+                      value={s.transparent ? 'transparent' : 'solid'}
+                      onChange={(e) =>
+                        update({
+                          transparent: e.target.value === 'transparent',
+                        })
+                      }
+                    >
+                      <option value="transparent">Transparan</option>
+                      <option value="solid">Warna solid</option>
+                    </select>
+                  </label>
+                  {!s.transparent && (
+                    <label>
+                      Warna latar
+                      <input
+                        type="color"
+                        value={s.background}
+                        onChange={(e) => update({ background: e.target.value })}
+                      />
+                    </label>
+                  )}
+                  <label>
+                    Format keluaran
+                    <select
+                      value={s.format}
+                      onChange={(e) => update({ format: e.target.value })}
+                    >
+                      <option value="image/webp">WebP</option>
+                      <option value="image/png">PNG (lossless)</option>
+                    </select>
+                  </label>
+                </>
+              )}
               {tool === 'convert' && (
                 <>
                   <label>
@@ -473,9 +623,13 @@ function Editor({ tool }: { tool: Tool }) {
                   (item) =>
                     item.type === 'image/jpeg' || item.type === 'image/webp',
                 )) ||
-                (tool === 'convert' && s.format !== 'image/png')) && (
+                ((tool === 'convert' || tool === 'remove-background') &&
+                  s.format !== 'image/png')) && (
                 <label>
-                  Kualitas JPEG / WebP · {s.quality}%
+                  {tool === 'remove-background'
+                    ? 'Kualitas WebP'
+                    : 'Kualitas JPEG / WebP'}{' '}
+                  · {s.quality}%
                   <input
                     type="range"
                     min="1"
@@ -499,7 +653,11 @@ function Editor({ tool }: { tool: Tool }) {
               <small>Pengaturan berlaku untuk semua gambar.</small>
               <button
                 className="primary"
-                disabled={!pending.length || !!invalid}
+                disabled={
+                  !pending.length ||
+                  !!invalid ||
+                  (tool === 'remove-background' && !aiReady)
+                }
                 onClick={() => run(pending)}
               >
                 {tools[tool][2]}

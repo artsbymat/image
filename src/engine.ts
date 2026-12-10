@@ -1,4 +1,9 @@
 export const tools = {
+  'remove-background': [
+    'Remove Background',
+    'Hapus latar gambar dengan AI lokal.',
+    'Hapus latar',
+  ],
   resize: ['Resize', 'Ubah lebar dan tinggi gambar.', 'Ubah ukuran'],
   crop: ['Crop', 'Potong area gambar yang Anda pilih.', 'Terapkan potongan'],
   compress: ['Compress', 'Perkecil ukuran file gambar.', 'Kompres gambar'],
@@ -22,9 +27,17 @@ export const defaults = {
   quality: 82,
   format: 'image/webp',
   background: '#ffffff',
+  transparent: true,
   angle: 90,
 }
 export type Settings = typeof defaults
+export function validateArea(width: number, height: number) {
+  const limit = 100
+  if (width * height > limit * 1_000_000)
+    throw Error(
+      `Gambar ${width} × ${height} px melebihi batas ${limit} megapiksel.`,
+    )
+}
 export function geometry(t: Tool, s: Settings, w: number, h: number) {
   let x = 0,
     y = 0,
@@ -62,12 +75,8 @@ export function geometry(t: Tool, s: Settings, w: number, h: number) {
     dw = h
     dh = w
   }
-  if (
-    ![dw, dh].every((v) => Number.isInteger(v) && v > 0 && v <= 32767) ||
-    dw * dh > 40000000
-  )
-    throw Error(
-      'Gunakan dimensi positif hingga 40 megapiksel dan maksimal 32767 px per sisi.',
-    )
+  validateArea(dw, dh)
+  if (![dw, dh].every((v) => Number.isInteger(v) && v > 0 && v <= 32767))
+    throw Error('Gunakan dimensi positif dan maksimal 32767 px per sisi.')
   return { x, y, sw, sh, dw, dh }
 }

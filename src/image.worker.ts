@@ -1,3 +1,4 @@
+import { removeBackground } from './remove-background'
 import { geometry, type Settings, type Tool } from './engine'
 
 self.onmessage = async ({
@@ -19,13 +20,21 @@ self.onmessage = async ({
     const context = canvas.getContext('2d')
     if (!context) throw Error('Kanvas tidak tersedia di browser ini.')
 
-    const mime = tool === 'convert' ? s.format : type
+    const exportFormat = tool === 'remove-background' || tool === 'convert'
+    const mime = exportFormat ? s.format : type
     if (mime === 'image/jpeg') {
       context.fillStyle = s.background
       context.fillRect(0, 0, dw, dh)
     }
     context.imageSmoothingQuality = 'high'
-    if (tool === 'rotate') {
+    if (tool === 'remove-background') {
+      await removeBackground(bitmap, context)
+      if (!s.transparent) {
+        context.globalCompositeOperation = 'destination-over'
+        context.fillStyle = s.background
+        context.fillRect(0, 0, dw, dh)
+      }
+    } else if (tool === 'rotate') {
       context.translate(dw / 2, dh / 2)
       context.rotate((s.angle * Math.PI) / 180)
       context.drawImage(bitmap, -sw / 2, -sh / 2)
@@ -33,10 +42,11 @@ self.onmessage = async ({
       context.drawImage(bitmap, x, y, sw, sh, 0, 0, dw, dh)
     }
 
+    bitmap.close()
+    bitmap = undefined
     const blob = await canvas.convertToBlob({
       type: mime,
-      quality:
-        tool === 'compress' || tool === 'convert' ? s.quality / 100 : 0.95,
+      quality: tool === 'compress' || exportFormat ? s.quality / 100 : 0.95,
     })
     if (blob.type !== mime)
       throw Error('Browser ini tidak mendukung format keluaran tersebut.')

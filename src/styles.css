@@ -2,12 +2,8 @@
 
 @theme {
   --color-background: #eff8f5;
-  --color-secondary-background: #fff;
   --color-foreground: #171717;
   --color-main: #8dd8c5;
-  --color-main-foreground: #171717;
-  --color-border: #171717;
-  --radius-base: 5px;
   --shadow-shadow: 4px 4px 0 #171717;
 }
 
@@ -234,4 +230,64 @@ label:has(input[type='checkbox']) {
   .workspace {
     grid-template-columns: minmax(0, 1fr) 300px;
   }
+}
+
+.diff-picture {
+  overflow: hidden;
+}
+.picture img.diff-before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-conic-gradient(#e7efed 0 25%, white 0 50%) 0/18px 18px;
+}
+.diff-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: white;
+  box-shadow: 0 0 2px black;
+  pointer-events: none;
+}
+.diff-line span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid #171717;
+  border-radius: 50%;
+  background: white;
+  padding: 2px 6px;
+}
+.diff-control {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.diff-picture:focus-within {
+  outline: 3px solid #164e49;
+  outline-offset: 2px;
+}
+.stage figcaption {
+  font-size: 0.85rem;
+  margin-top: 6px;
+}
+
+.brush-editor canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 65vh;
+  touch-action: none;
+  cursor: crosshair;
+  margin: 12px auto;
+  background: repeating-conic-gradient(#e7efed 0 25%, white 0 50%) 0/18px 18px;
 }
