@@ -49,17 +49,26 @@ export async function removeBackground(
   for (let i = 0; i < plane; i++)
     for (let c = 0; c < 3; c++)
       tensor[c * plane + i] = (image.data[4 * i + c] / peak - mean[c]) / std[c]
-  const result = await session.run(
-    {
-      [session.inputNames[0]]: new ort.Tensor('float32', tensor, [
-        1,
-        3,
-        size,
-        size,
-      ]),
-    },
-    [session.outputNames[0]],
-  )
+  const feeds = {
+    [session.inputNames[0]]: new ort.Tensor('float32', tensor, [
+      1,
+      3,
+      size,
+      size,
+    ]),
+  }
+  let activeSession = session
+  let result
+  try {
+    result = await activeSession.run(feeds, [activeSession.outputNames[0]])
+  } catch (error) {
+    if (!('gpu' in navigator)) throw error
+    await activeSession.release()
+    activeSession = await cpuSession()
+    result = await activeSession.run(feeds, [activeSession.outputNames[0]])
+  } finally {
+    await activeSession.release()
+  }
   const mask: Float32Array = result[session.outputNames[0]].data
   let low = Infinity,
     high = -Infinity
