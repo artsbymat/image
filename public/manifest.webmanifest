@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "Alat Gambar",
+  "short_name": "Alat Gambar",
+  "description": "Ubah ukuran, potong, kompres, konversi, dan putar gambar di perangkat Anda.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eff8f5",
+  "theme_color": "#eff8f5",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

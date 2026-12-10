@@ -1,0 +1,237 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-background: #eff8f5;
+  --color-secondary-background: #fff;
+  --color-foreground: #171717;
+  --color-main: #8dd8c5;
+  --color-main-foreground: #171717;
+  --color-border: #171717;
+  --radius-base: 5px;
+  --shadow-shadow: 4px 4px 0 #171717;
+}
+
+body {
+  @apply bg-background text-foreground;
+  font-family: Inter, system-ui, sans-serif;
+}
+main {
+  width: min(1120px, calc(100% - 32px));
+  margin: 48px auto;
+}
+h1,
+h2,
+legend,
+strong {
+  font-weight: 700;
+}
+h1,
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 16px 0;
+}
+h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+h2,
+legend {
+  font-size: 1.3rem;
+}
+h1 img {
+  width: 48px;
+}
+h2 img {
+  width: 32px;
+}
+.cards,
+.workspace {
+  display: grid;
+  gap: 24px;
+  margin: 28px 0;
+}
+.card,
+.workspace > section,
+aside,
+.drop,
+main > section:not(.cards) {
+  padding: 20px;
+  border: 2px solid;
+  border-radius: 5px;
+  background: white;
+  box-shadow: var(--shadow-shadow);
+}
+.card {
+  background: var(--color-main);
+  display: block;
+}
+.drop {
+  margin: 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+button,
+select,
+input:not([type='checkbox'], [type='range'], [type='file']),
+.row > a {
+  border: 2px solid;
+  border-radius: 5px;
+  min-height: 44px;
+  padding: 8px;
+  background: white;
+}
+button,
+.row > a {
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.primary,
+button[aria-pressed='true'] {
+  background: var(--color-main);
+}
+.primary {
+  width: 100%;
+  margin-top: 14px;
+}
+fieldset,
+label {
+  display: grid;
+  gap: 8px;
+}
+fieldset {
+  min-width: 0;
+}
+label:has(input[type='checkbox']) {
+  display: block;
+}
+.workspace > * {
+  min-width: 0;
+  align-self: start;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid #ccc;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.row small {
+  flex: 1;
+}
+.stage {
+  text-align: center;
+  background: repeating-conic-gradient(#e7efed 0 25%, white 0 50%) 0/18px 18px;
+  padding: 12px;
+  overflow: hidden;
+}
+.picture {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+}
+.picture img {
+  display: block;
+  max-height: 320px;
+  max-width: 100%;
+  object-fit: contain;
+}
+.crop-picture {
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.selection {
+  position: absolute;
+  border: 1px solid white;
+  box-shadow: 0 0 0 999px rgb(0 0 0 / 55%);
+  cursor: move;
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(33.33% - 0.5px),
+      rgb(255 255 255 / 55%) 33.33%,
+      transparent calc(33.33% + 0.5px),
+      transparent calc(66.67% - 0.5px),
+      rgb(255 255 255 / 55%) 66.67%,
+      transparent calc(66.67% + 0.5px)
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc(33.33% - 0.5px),
+      rgb(255 255 255 / 55%) 33.33%,
+      transparent calc(33.33% + 0.5px),
+      transparent calc(66.67% - 0.5px),
+      rgb(255 255 255 / 55%) 66.67%,
+      transparent calc(66.67% + 0.5px)
+    );
+}
+.crop-handle {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  max-width: 50%;
+  max-height: 50%;
+}
+.crop-handle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 16px;
+  height: 16px;
+  border: solid white;
+  border-width: var(--corner-border);
+  margin: var(--corner-margin);
+  filter: drop-shadow(0 1px 1px #171717);
+}
+.crop-nw {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+  --corner-border: 3px 0 0 3px;
+  --corner-margin: 0 auto auto 0;
+}
+.crop-ne {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+  --corner-border: 3px 3px 0 0;
+  --corner-margin: 0 0 auto auto;
+}
+.crop-sw {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+  --corner-border: 0 0 3px 3px;
+  --corner-margin: auto auto 0 0;
+}
+.crop-se {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+  --corner-border: 0 3px 3px 0;
+  --corner-margin: auto 0 0 auto;
+}
+:focus-visible {
+  outline: 3px solid #164e49;
+  outline-offset: 3px;
+}
+@media (min-width: 640px) {
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1024px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
